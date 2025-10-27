@@ -32,19 +32,20 @@ pipeline {
             }
         }
 
-        stage('Push Docker Image') {
-            steps {
-                echo '📤 Pushing Docker image to Docker Hub...'
-                withCredentials([usernamePassword(credentialsId: REGISTRY_CREDENTIALS, usernameVariable: 'USER', passwordVariable: 'PASS')]) {
-                    bat """
-                    docker login -u %USER% -p %PASS%
-                    docker push ${IMAGE_NAME}:${BUILD_NUMBER}
-                    docker tag ${IMAGE_NAME}:${BUILD_NUMBER} ${IMAGE_NAME}:latest
-                    docker push ${IMAGE_NAME}:latest
-                    """
-                }
+       stage('Push Docker Image') {
+    steps {
+        echo '📤 Pushing Docker image to Docker Hub...'
+        retry(3) {
+            withCredentials([string(credentialsId: 'dockerhub-pass', variable: 'PASS')]) {
+                bat """
+                    docker login -u salsabilachandra -p %PASS%
+                    docker push salsabilachandra/laravel-simple:1
+                """
             }
         }
+    }
+}
+
 
         stage('Deploy Container') {
             steps {
